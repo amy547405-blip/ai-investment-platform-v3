@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>AI智能股票基金分析平台 V3.3</title>
+<title>AI智能股票基金分析平台 V4.0 全球宏观AI版</title>
 <style>
 :root{--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364c;--text:#edf4ff;--muted:#94a6bd;--green:#23c483;--red:#ff667a;--blue:#6ea8ff;--gold:#f5c66a}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101b2c 60%,#0b1220);color:var(--text);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -61,10 +61,42 @@ footer{color:var(--muted);font-size:12px;margin-top:18px}.hide{display:none!impo
   .table-wrap table{min-width:1120px;width:1120px}
 }
 
+
+.macro-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+.macro-item{background:var(--panel2);padding:10px;border-radius:10px;min-width:0}
+.macro-item small{display:block}.macro-item strong{display:block;font-size:16px;margin-top:4px;overflow-wrap:anywhere}
+.news-list{display:grid;gap:8px;margin-top:10px}.news-item{padding:9px 10px;background:#0d1725;border:1px solid var(--line);border-radius:9px}
+.news-item a{color:#bcd8ff;text-decoration:none}.news-item small{display:block;margin-top:4px}
+.signal{padding:10px;border-radius:10px;background:#17283b;border:1px solid #30445d;margin-top:8px}
+.signal.warn{border-color:#8a6630;background:#342a1a}.signal.good{border-color:#276b52;background:#173528}
+@media(max-width:700px){.macro-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.macro-item strong{font-size:14px}}
+
 </style></head>
 <body><main class="wrap">
-<header class="top"><div class="brand"><h1>AI智能股票基金分析平台</h1><p>多批次持仓 · 独立止盈止损 · 全部自选基金单页总览</p></div><span class="tag">VERSION 3.3 · 手机版适配版</span></header>
+<header class="top"><div class="brand"><h1>AI智能股票基金分析平台</h1><p>全球宏观分析 · 5分钟估值刷新 · 多批次持仓与风险预警</p></div><span class="tag">VERSION 4.0 · 全球宏观AI估值版</span></header>
 <div class="tabs"><button class="tab active" data-tab="fund">基金总览</button><button class="tab" data-tab="stock">股票行情</button><button class="tab" data-tab="report">收盘报告</button></div>
+
+
+<section id="macro" class="card" style="margin:16px 0">
+  <div class="row" style="justify-content:space-between">
+    <div><h2 style="margin:0">全球国际形势 · AI宏观分析</h2><small class="muted">全球主要指数 + 近24小时国际财经新闻；免费公开数据源，可能延迟或暂时不可用</small></div>
+    <div class="row"><button class="btn" id="notifyPermission">开启手机提醒</button><button class="btn primary" id="refreshMacro">刷新国际形势</button></div>
+  </div>
+  <div class="macro-grid" id="macroQuotes">
+    <div class="macro-item"><small>纳斯达克</small><strong>等待数据</strong></div>
+    <div class="macro-item"><small>标普500</small><strong>等待数据</strong></div>
+    <div class="macro-item"><small>道琼斯</small><strong>等待数据</strong></div>
+    <div class="macro-item"><small>恒生指数</small><strong>等待数据</strong></div>
+    <div class="macro-item"><small>日经指数</small><strong>等待数据</strong></div>
+    <div class="macro-item"><small>上证指数</small><strong>等待数据</strong></div>
+    <div class="macro-item"><small>深证成指</small><strong>等待数据</strong></div>
+    <div class="macro-item"><small>创业板指</small><strong>等待数据</strong></div>
+  </div>
+  <div id="macroSummary" class="signal">正在准备宏观分析。首次使用请点击“刷新国际形势”。</div>
+  <div class="row" style="justify-content:space-between;margin-top:12px"><b>国际财经新闻（近24小时）</b><small id="newsStatus" class="muted">尚未加载</small></div>
+  <div id="globalNews" class="news-list"><div class="muted">等待新闻数据。</div></div>
+  <div class="notice">估值说明：全球指数与新闻只作为辅助因子；不同基金受持仓、交易时区、汇率和基金合同影响不同。新闻抓取失败时不会伪造新闻或自动补值。此处的“AI”是本地透明规则模型，不是付费大语言模型。</div>
+</section>
 
 <section id="fund" class="tabpage">
 <div class="card">
@@ -96,8 +128,21 @@ footer{color:var(--muted);font-size:12px;margin-top:18px}.hide{display:none!impo
 </div>
 <div class="row" style="justify-content:space-between;margin-top:18px"><h2 style="margin:0">我的全部自选基金 · 单页表格</h2><span class="muted" id="updatedAt">尚未刷新</span></div>
 <div class="table-wrap"><table><thead><tr><th>基金 / 代码</th><th>实时估值</th><th>AI预估值（免费模型）</th><th>备注</th><th>批次</th><th>买入日期</th><th>买入价</th><th>持有份额</th><th>可用份额</th><th>确认金额</th><th>手续费</th><th>总成本</th><th>持仓盈亏</th><th>当日盈亏</th><th>收益率</th><th>止盈价</th><th>止损价</th><th>批次预警</th><th>操作</th></tr></thead><tbody id="fundRows"><tr><td colspan="19">尚无自选基金，请先添加。</td></tr></tbody></table></div>
-<div class="status" id="fundStatus">盘中显示第三方实时估值；AI预估值由内置免费规则模型根据实时估值和当日涨跌幅进行保守推算，不调用付费API。模型不是大语言模型，不包含实时新闻语义分析；数据不足时显示暂无预测。</div>
+
+<div class="row" style="margin-top:10px">
+  <button class="btn" id="exportBackup">导出持仓备份</button>
+  <label class="btn" for="importBackup" style="margin:0;cursor:pointer">导入持仓备份</label>
+  <input id="importBackup" type="file" accept=".json,application/json" style="display:none">
 </div>
+
+<div class="status" id="fundStatus">盘中显示第三方实时估值；V4模型综合基金当日涨跌幅、全球指数和可获取的国际财经新闻进行辅助推算。数据不足时显示暂无预测，不以猜测代替行情。</div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>AI买入 / 卖出风险提示</h2>
+  <div id="riskPanel" class="report">等待基金行情与国际形势数据。</div>
+</div>
+
 <div class="card" style="margin-top:16px">
 <h2>分批预警记录</h2><div id="fundAlertLog" class="report">暂无基金预警记录。</div>
 </div>
@@ -109,7 +154,7 @@ footer{color:var(--muted);font-size:12px;margin-top:18px}.hide{display:none!impo
 <div class="card"><h2>股票观察说明</h2><p class="muted">大唐发电（601991）行情用于观察。基金多批次持仓与预警集中显示在“基金总览”页。</p></div>
 <div class="card full"><h2>大唐发电（601991）独立备注</h2><textarea id="stockNote" class="stock-note" placeholder="记录这只股票的观察理由、计划或风险提示…"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="clearStockNote">删除备注</button><span class="status" id="stockNoteStatus">自动保存到当前浏览器</span></div></div>
 </section>
-<section id="report" class="tabpage hide"><div class="card"><h2>每日观察报告</h2><div class="row"><button class="btn primary" id="makeReport">生成今日报告</button><button class="btn" id="copyReport">复制报告</button></div><div class="report" id="reportText" style="margin-top:12px">点击生成今日报告。</div></div></section>
+<section id="report" class="tabpage hide"><div class="card"><h2>每日观察报告</h2><div class="row"><button class="btn primary" id="makeReport">生成今日报告</button><button class="btn" id="copyReport">复制报告</button><button class="btn" id="downloadReport">下载报告</button></div><small class="muted">每天15:05后，网页保持打开时自动生成当日收盘报告；可手动提前生成。</small><div class="report" id="reportText" style="margin-top:12px">点击生成今日报告。</div></div></section>
 <footer>V3.3 份额管理、独立备注与手机版适配版。持有份额用于计算持仓市值和盈亏，可用份额用于记录可卖出数量；持仓及批次数据保存在当前浏览器 localStorage；更换浏览器或清除网站数据可能导致本地记录丢失，请定期备份。基金估值不是正式净值，预警仅在网页打开且刷新成功时判断，不会自动下单。</footer>
 </main>
 <script>
@@ -138,15 +183,44 @@ function batchState(f,b){
  if(sl>0&&f.price<=sl)return ['触及止损线','loss'];
  return ['正常观察',''];
 }
-// 免费内置规则模型：以第三方盘中估值为基准，对当日涨跌幅做小幅动量修正。
-// 这不是云端大语言模型，也不读取新闻；缺少可靠盘中涨跌幅时不生成预测。
+// V4本地规则模型：不调用付费AI；仅在取得行情/新闻时计算辅助影响。
+const macroState={quotes:[],news:[],newsScore:0,indexScore:0,updatedAt:null,loaded:false};
+function exposureFor(f){
+ const n=(f.name||'').toLowerCase(),c=String(f.code||'');
+ if(/黄金|贵金属|黄金股/.test(n))return 'gold';
+ if(/原油|石油|能源|煤炭/.test(n))return 'energy';
+ if(/纳斯达克|美股|标普|科技|半导体|芯片|人工智能|计算机/.test(n))return 'usTech';
+ if(/恒生|港股|香港/.test(n))return 'hk';
+ if(/日经|日本/.test(n))return 'japan';
+ if(/债券|国债|纯债/.test(n))return 'bond';
+ if(/医药|医疗|生物/.test(n))return 'health';
+ if(/新能源|光伏|电池|汽车/.test(n))return 'growth';
+ return 'china';
+}
+function macroBiasFor(f){
+ const e=exposureFor(f),q=macroState.quotes.reduce((a,x)=>{a[x.key]=Number(x.change);return a;},{});
+ const avg=(keys)=>{const v=keys.map(k=>q[k]).filter(Number.isFinite);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+ let idx=0;
+ if(e==='usTech')idx=avg(['nasdaq','sp500']);
+ else if(e==='hk')idx=avg(['hangseng','nasdaq']);
+ else if(e==='japan')idx=avg(['nikkei','sp500']);
+ else if(e==='gold')idx=-avg(['sp500','dow'])+macroState.newsScore*.3;
+ else if(e==='energy')idx=macroState.newsScore*.6;
+ else if(e==='bond')idx=-avg(['sp500','nasdaq'])*.25;
+ else if(e==='health')idx=avg(['sp500'])*.25;
+ else idx=avg(['shanghai','shenzhen','chinext'])*.5+avg(['sp500','nasdaq'])*.15;
+ return Math.max(-0.8,Math.min(0.8,idx*.12+macroState.newsScore*.08));
+}
 function getAIEstimate(f){
  const nav=Number(f.price),growth=f.growth==null?NaN:Number(f.growth);
  if(!(nav>0)||!Number.isFinite(growth))return null;
- const adjustment=Math.max(-0.30,Math.min(0.30,growth*0.08));
+ const momentum=Math.max(-0.30,Math.min(0.30,growth*0.08));
+ const macro=macroBiasFor(f);
+ const adjustment=Math.max(-0.8,Math.min(0.8,momentum+macro));
  const value=nav*(1+adjustment/100);
- const mood=growth>0.25?'偏强':growth< -0.25?'偏弱':'震荡';
- return {value,change:adjustment,mood,confidence:'低（单一行情源）'};
+ const mood=adjustment>0.12?'偏强':adjustment< -0.12?'偏弱':'震荡';
+ const confidence=macroState.loaded?'中低（行情及新闻辅助）':'低（仅基金行情）';
+ return {value,change:adjustment,mood,confidence,macro};
 }
 function render(){
  const rows=[];let batches=0,profits=0,losses=0,totalCost=0,totalValue=0,totalDailyPnl=0,hasDailyData=false;
@@ -280,15 +354,160 @@ async function refreshAll(){
  for(const f of funds){if(await fetchFundQuote(f))ok++;save();render()}
  busy=false;$('updatedAt').textContent='最近刷新：'+new Date().toLocaleString('zh-CN');$('fundStatus').textContent=`刷新完成：${ok}/${funds.length} 只取得盘中实时估值；其余基金显示暂无实时估值，不以已公布净值替代。估值仅供参考。`;checkAllAlerts();
 }
+
+function setMacroSummary(text,kind=''){
+ const el=$('macroSummary');el.textContent=text;el.className='signal '+kind;
+}
+function jsonp(url,timeout=7000){
+ return new Promise((resolve,reject)=>{
+  const cb='__aip_cb_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+  const script=document.createElement('script');let timer;
+  const cleanup=()=>{clearTimeout(timer);delete window[cb];script.remove()};
+  window[cb]=data=>{cleanup();resolve(data)};
+  script.onerror=()=>{cleanup();reject(new Error('行情接口加载失败'))};
+  timer=setTimeout(()=>{cleanup();reject(new Error('行情接口超时'))},timeout);
+  script.src=url.replace('__CALLBACK__',cb);document.body.appendChild(script);
+ });
+}
+async function loadGlobalQuotes(){
+ const secids='100.NDX,100.SPX,100.DJIA,100.HSI,100.N225,1.000001,0.399001,0.399006';
+ const url='https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f2,f3,f12,f14&secids='+encodeURIComponent(secids)+'&cb=__CALLBACK__';
+ const data=await jsonp(url);
+ const list=data?.data?.diff||[];
+ const map={'NDX':'nasdaq','SPX':'sp500','DJIA':'dow','HSI':'hangseng','N225':'nikkei','000001':'shanghai','399001':'shenzhen','399006':'chinext'};
+ const labels={nasdaq:'纳斯达克',sp500:'标普500',dow:'道琼斯',hangseng:'恒生指数',nikkei:'日经指数',shanghai:'上证指数',shenzhen:'深证成指',chinext:'创业板指'};
+ macroState.quotes=list.map(x=>({key:map[String(x.f12)],name:labels[map[String(x.f12)]]||x.f14,price:Number(x.f2),change:Number(x.f3)})).filter(x=>x.key&&Number.isFinite(x.change));
+ $('macroQuotes').innerHTML=Object.keys(labels).map(k=>{
+  const x=macroState.quotes.find(q=>q.key===k);
+  return `<div class="macro-item"><small>${labels[k]}</small><strong class="${x?(x.change>=0?'positive':'negative'):''}">${x?((x.change>=0?'+':'')+x.change.toFixed(2)+'%'):'暂无数据'}</strong><small>${x&&x.price?x.price.toLocaleString('zh-CN'):'等待行情'}</small></div>`;
+ }).join('');
+ const domestic=macroState.quotes.filter(x=>['shanghai','shenzhen','chinext'].includes(x.key));
+ const overseas=macroState.quotes.filter(x=>!['shanghai','shenzhen','chinext'].includes(x.key));
+ const a=overseas.length?overseas.reduce((s,x)=>s+x.change,0)/overseas.length:0;
+ const b=domestic.length?domestic.reduce((s,x)=>s+x.change,0)/domestic.length:0;
+ macroState.indexScore=Math.max(-5,Math.min(5,(a+b)/2));
+ return macroState.quotes.length;
+}
+async function loadGlobalNews(){
+ const now=new Date(),from=new Date(now.getTime()-24*60*60*1000);
+ const fmtD=d=>d.toISOString().replace(/[-:T.Z]/g,'').slice(0,14);
+ const query=encodeURIComponent('(Federal Reserve OR inflation OR tariffs OR trade OR oil OR gold OR geopolitical OR China economy OR global markets)');
+ const url=`https://api.gdeltproject.org/api/v2/doc/doc?query=${query}&mode=ArtList&format=json&maxrecords=12&sort=HybridRel&startdatetime=${fmtD(from)}&enddatetime=${fmtD(now)}`;
+ const res=await fetch(url,{cache:'no-store'});
+ if(!res.ok)throw new Error('新闻接口暂不可用');
+ const data=await res.json(),arts=data.articles||[];
+ macroState.news=arts.slice(0,10);
+ const positive=/ease|cut rates|stimulus|ceasefire|growth|surge|rebound|deal reached|降息|刺激|增长|停火|反弹|利好/i;
+ const negative=/war|attack|sanction|tariff|inflation|recession|crisis|escalat|missile|conflict|加税|制裁|战争|冲突|通胀|衰退|危机/i;
+ let score=0;
+ arts.forEach(a=>{const t=(a.title||'')+' '+(a.seendate||'');if(negative.test(t))score-=1;if(positive.test(t))score+=.5});
+ macroState.newsScore=Math.max(-4,Math.min(4,score));
+ $('newsStatus').textContent=`获取 ${arts.length} 条 · ${new Date().toLocaleTimeString('zh-CN')}`;
+ $('globalNews').innerHTML=arts.length?arts.slice(0,8).map(a=>`<div class="news-item"><a href="${esc(a.url||'#')}" target="_blank" rel="noopener">${esc(a.title||'未命名新闻')}</a><small>${esc(a.domain||'新闻来源')} · ${esc(a.seendate||'')}</small></div>`).join(''):'近24小时暂无可用新闻结果。';
+ return arts.length;
+}
+async function refreshMacro(){
+ $('refreshMacro').disabled=true;$('refreshMacro').textContent='更新中…';
+ const results=await Promise.allSettled([loadGlobalQuotes(),loadGlobalNews()]);
+ const q=results[0].status==='fulfilled'?results[0].value:0;
+ const n=results[1].status==='fulfilled'?results[1].value:0;
+ macroState.loaded=q>0||n>0;macroState.updatedAt=new Date();
+ const avg=macroState.quotes.length?macroState.quotes.reduce((s,x)=>s+x.change,0)/macroState.quotes.length:0;
+ let tone=avg>0.25?'海外及本地市场指数整体偏强':avg< -0.25?'市场指数整体偏弱，注意波动风险':'主要市场指数分化或处于震荡状态';
+ if(!q)tone='全球指数行情暂不可用；'+tone;
+ setMacroSummary(`宏观观察：${tone}。新闻情绪规则分数 ${macroState.newsScore.toFixed(1)}；指数平均涨跌 ${macroState.quotes.length?avg.toFixed(2)+'%':'暂无'}。不同基金的实际影响取决于持仓结构、汇率和交易时区。`,avg>0.25?'good':avg< -0.25?'warn':'');
+ if(!n)$('newsStatus').textContent='新闻源暂不可用，未使用虚构新闻';
+ if(typeof render==='function')render();
+ updateRiskPanel();
+ $('refreshMacro').disabled=false;$('refreshMacro').textContent='刷新国际形势';
+}
+function updateRiskPanel(){
+ const lines=[];
+ funds.forEach(f=>{
+  const a=getAIEstimate(f);if(!a)return;
+  const [state,cls]=f.batches?.length?batchState(f,f.batches[0]):['无买入批次',''];
+  let advice='观望并核对基金持仓与正式净值';
+  if(a.change>0.25&&Number(f.growth)>1.5)advice='短线涨幅偏大，谨慎追高，分批评估风险';
+  else if(a.change< -0.25||Number(f.growth)< -1.5)advice='波动偏弱，检查回撤及止损规则，避免盲目补仓';
+  if(cls==='profit')advice='已达到首批止盈线，可按预设计划评估分批止盈';
+  if(cls==='loss')advice='已触及首批止损线，优先复核风险承受能力和持仓逻辑';
+  lines.push(`${f.name}（${f.code}）：${a.mood}；AI辅助修正 ${a.change>=0?'+':''}${a.change.toFixed(3)}%；${advice}。`);
+ });
+ $('riskPanel').textContent=lines.length?lines.join('\n'):'请先添加自选基金并刷新行情。';
+}
+function askNotificationPermission(){
+ if(!('Notification'in window)){alert('当前浏览器不支持网页通知。');return}
+ if(!window.isSecureContext){alert('手机通知需要通过 HTTPS 网站访问，例如 GitHub Pages。');return}
+ Notification.requestPermission().then(v=>alert(v==='granted'?'通知权限已开启。请保持网页或浏览器后台运行。': '未获得通知权限，可在浏览器网站设置中允许通知。'));
+}
+function buildDailyReport(){
+ const lines=['AI智能股票基金分析平台 V4.0｜全球宏观基金收盘观察报告','生成时间：'+new Date().toLocaleString('zh-CN'),
+ `国际市场：${macroState.quotes.map(x=>`${x.name} ${x.change>=0?'+':''}${x.change.toFixed(2)}%`).join('；')||'暂无数据'}`,
+ `国际新闻：获取 ${macroState.news.length} 条；规则情绪分数 ${macroState.newsScore.toFixed(1)}`,
+ `自选基金：${funds.length}只；持仓批次：${funds.reduce((n,f)=>n+(f.batches||[]).length,0)}批`];
+ funds.forEach(f=>{
+  const a=getAIEstimate(f);
+  lines.push(`${f.name}（${f.code}）：盘中估值 ${fmt(f.price)}；当日估值涨跌 ${f.growth==null?'暂无':Number(f.growth).toFixed(2)+'%'}；AI辅助估值 ${a?fmt(a.value):'暂无'}；方向 ${a?.mood||'暂无'}；宏观修正 ${a?((a.macro>=0?'+':'')+a.macro.toFixed(3)+'%'):'暂无'}`);
+  (f.batches||[]).forEach((b,i)=>{const [st]=batchState(f,b);lines.push(`  第${i+1}批：买入价${fmt(b.buy)}，持有${fmt(b.shares,2)}份，止盈${fmt(batchLevels(b).tp)}，止损${fmt(batchLevels(b).sl)}，状态${st}`)});
+ });
+ lines.push('风险提示：本报告为公开行情与规则模型生成的辅助观察，不是正式基金净值、个性化投资建议或交易指令。国际新闻情绪仅按标题关键词粗略分类，可能误判。');
+ return lines.join('\n');
+}
+function maybeAutoCloseReport(){
+ const now=new Date(),key='aip_v4_report_date',today=now.toLocaleDateString('en-CA');
+ if(now.getHours()>15||(now.getHours()===15&&now.getMinutes()>=5)){
+  if(localStorage.getItem(key)!==today){
+   const report=buildDailyReport();localStorage.setItem('aip_v4_daily_report',report);localStorage.setItem(key,today);
+   if($('reportText'))$('reportText').textContent=report;
+   if('Notification'in window&&Notification.permission==='granted')new Notification('基金收盘分析报告已生成',{body:'今日自选基金及国际市场分析已保存到本机网页。'});
+  }
+ }
+}
+function checkModelRiskAlerts(){
+ const today=new Date().toLocaleDateString('en-CA');
+ funds.forEach(f=>{
+  const a=getAIEstimate(f);if(!a)return;
+  const key=`aip_v4_risk_${today}_${f.code}`,risk=Math.abs(Number(f.growth)||0)>=2||a.change<=-0.3;
+  if(risk&&!localStorage.getItem(key)){
+   const msg=`${f.name}（${f.code}）波动风险升高，日涨跌 ${Number(f.growth||0).toFixed(2)}%，建议复核持仓与止损计划。`;
+   if('Notification'in window&&Notification.permission==='granted')new Notification('基金AI风险提醒',{body:msg});
+   localStorage.setItem(key,'1');
+  }
+ });
+ updateRiskPanel();
+}
+
 function switchTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hide',x.id!==id))}
 document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>switchTab(x.dataset.tab));
+
+$('exportBackup').onclick=()=>{
+ const data={version:'V4.0',funds,stockNote:localStorage.getItem(STOCK_NOTE_KEY)||'',exportedAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='AI基金平台持仓备份_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);
+};
+$('importBackup').onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{const data=JSON.parse(await file.text());if(!Array.isArray(data.funds))throw new Error('备份文件格式不正确');
+  if(!confirm('导入将替换当前浏览器中的基金自选和批次数据，建议先导出当前备份。继续吗？'))return;
+  funds=data.funds;save();if(data.stockNote)localStorage.setItem(STOCK_NOTE_KEY,data.stockNote);
+  $('stockNote').value=localStorage.getItem(STOCK_NOTE_KEY)||'';render();refreshAll();alert('备份导入成功');
+ }catch(err){alert('导入失败：'+err.message)}finally{e.target.value=''}
+};
+
 $('saveFundBatch').onclick=saveFundBatch;$('refreshFunds').onclick=refreshAll;
+$('refreshMacro').onclick=refreshMacro;$('notifyPermission').onclick=askNotificationPermission;
 $('newCode').addEventListener('keydown',e=>{if(e.key==='Enter')saveFundBatch()});
-$('makeReport').onclick=()=>{$('reportText').textContent=['AI智能股票基金分析平台 V3.3｜每日观察报告','日期：'+new Date().toLocaleString('zh-CN'),'自选基金：'+funds.length+'只','持仓批次：'+funds.reduce((n,f)=>n+(f.batches||[]).length,0)+'批',...funds.flatMap(f=>(f.batches||[]).map((b,i)=>{const [st]=batchState(f,b);const a=getAIEstimate(f);const sh=Number(b.shares)||0,confirmAmount=b.confirmAmount==null?(Number(b.buy)||0)*sh:Number(b.confirmAmount),fee=Number(b.fee)||0,cost=confirmAmount+fee,val=(Number(f.price)||0)*sh,hold=sh>0&&f.price>0?val-cost:null,g=Number(f.growth),day=sh>0&&f.price>0&&Number.isFinite(g)&&g>-100?val*g/(100+g):null;return `${f.name}（${f.code}）第${i+1}批：买入价${fmt(b.buy)}，持有份额${fmt(sh,2)}，可用份额${fmt(b.availableShares??sh,2)}，确认金额${confirmAmount.toFixed(2)}元，手续费${fee.toFixed(2)}元，总成本${cost.toFixed(2)}元，实时估值${fmt(f.price)}，持仓盈亏${hold===null?'暂无':hold.toFixed(2)+'元'}，当日盈亏${day===null?'暂无':day.toFixed(2)+'元'}，AI预估值${a?fmt(a.value):'暂无'}，状态${st}`})),'说明：AI预估值由免费内置规则模型按实时估值和当日涨跌幅保守推算，不是大语言模型或新闻分析，置信度较低；实时估值为第三方盘中估算，非基金公司正式净值。报告仅供参考，不构成投资建议。'].join('\n')};
+$('makeReport').onclick=()=>{$('reportText').textContent=buildDailyReport()};
 $('copyReport').onclick=()=>navigator.clipboard?.writeText($('reportText').textContent).then(()=>alert('报告已复制')).catch(()=>alert('复制失败，请手动复制'));
+$('downloadReport').onclick=()=>{const blob=new Blob([$('reportText').textContent],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='基金收盘分析报告_'+new Date().toISOString().slice(0,10)+'.txt';a.click();URL.revokeObjectURL(url)};
 $('batchDate').value=new Date().toISOString().slice(0,10);
 $('stockNote').value=localStorage.getItem(STOCK_NOTE_KEY)||'';
 $('stockNote').addEventListener('input',()=>{localStorage.setItem(STOCK_NOTE_KEY,$('stockNote').value);$('stockNoteStatus').textContent='已自动保存：'+new Date().toLocaleTimeString('zh-CN')});
 $('clearStockNote').onclick=()=>{if(!confirm('确定删除大唐发电的备注吗？'))return;$('stockNote').value='';localStorage.removeItem(STOCK_NOTE_KEY);$('stockNoteStatus').textContent='备注已删除'};
-render();if(funds.length)refreshAll();setInterval(()=>{if(!document.hidden)refreshAll()},60000);
+render();
+if(funds.length)refreshAll();
+refreshMacro();
+maybeAutoCloseReport();
+setInterval(()=>{if(!document.hidden){refreshAll();refreshMacro();checkModelRiskAlerts();maybeAutoCloseReport()}},300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){maybeAutoCloseReport();checkModelRiskAlerts()}});
 </script></body></html>
